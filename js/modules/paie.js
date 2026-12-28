@@ -34,6 +34,7 @@ const bimp = {
   error: "",
   champs: null,
   detail: [],
+  ambigues: [],
   periode: null,
   finContrat: null,
   fill: null,
@@ -69,6 +70,7 @@ function analyserBulletin(text) {
   const r = parseBulletin(text);
   bimp.champs = r.champs;
   bimp.detail = r.detail || [];
+  bimp.ambigues = r.ambigues;
   bimp.periode = r.periode;
   bimp.finContrat = r.finContrat || null;
   bimp.interim = !!r.interim;
@@ -109,6 +111,15 @@ function verifCard(c, periodeCourante) {
     ${bimp.error ? `<p class="note bad">${esc(bimp.error)}</p>` : ""}`;
   const coller = `<details><summary class="small" style="min-height:44px;display:flex;align-items:center">ou coller le texte du bulletin</summary>
       <textarea id="bi-text" placeholder="Collez ici le texte du bulletin">${esc(bimp.raw)}</textarea><button class="btn" id="bi-parse">Vérifier ce texte</button></details>`;
+  if (F && bimp.ambigues.length) {
+    return `<div class="card" id="verif"><h2>Indemnités à préciser</h2>
+      <div class="note bad">Classement ambigu. La vérification est en attente.${bimp.ambigues.map((l) => `<p>${esc(l)}</p>`).join("")}</div>
+      <p>Si la fiche indique les deux montants, séparez-les sur deux lignes en gardant le nom de l’indemnité et les mentions « soumis » et « non soumis ». Sinon, demandez le détail au service paie.</p>
+      <label for="bi-text">Texte du bulletin à corriger</label>
+      <textarea id="bi-text">${esc(bimp.raw)}</textarea>
+      <button class="btn primary" id="bi-parse">Vérifier le texte corrigé</button>
+      ${sourcesIndemnites()}${boutonDocument("bi-file")}${etat}</div>`;
+  }
   if (!F || !Object.keys(F).length) {
     return `<div class="card" id="verif"><h2>${c ? "Ajouter une fiche de paie" : "Vérifier ma paie"}</h2>
       ${boutonDocument("bi-file")}
@@ -130,7 +141,7 @@ function verifCard(c, periodeCourante) {
         ? `<p class="verdict bad">❌ Votre taux horaire est sous le SMIC</p>`
         : v.aVerifier
           ? `<p class="verdict bad">⚠️ À vérifier : contrat terminé, indemnités de fin absentes</p>`
-          : `<p class="verdict ok">✅ Tout est bon sur ce bulletin</p>`;
+          : `<p class="verdict ok">Aucun écart détecté sur les éléments contrôlés</p>`;
   const item = (ok, txt, alerte) =>
     `<li><span class="ic">${alerte ? "⚠️" : ok === true ? "✅" : ok === false ? "❌" : "➖"}</span><span>${txt}</span></li>`;
   const items = [
@@ -180,14 +191,14 @@ const fmtNb = (n) => n.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
 /**
  * « Ce que j'ai touché » : chaque ligne de gain lue, puis les indemnités de fin absentes, puis brut et net.
  * @param {Record<string, any>} F montants lus (nombres)
- * @param {Array<{libelle: string, champ: string, montant: number, quantite: number|null, taux: number|null}>|undefined} detail
+ * @param {Array<{libelle: string, champ: string, classement?: string, montant: number, quantite: number|null, taux: number|null}>|undefined} detail
  * @param {ReturnType<typeof verifierBulletinSeul>} v vérification
  * @param {string} id
  */
 function toucheTable(F, detail, v, id) {
   const lignes = (Array.isArray(detail) ? detail : []).map(
     (d) =>
-      `<tr><td>${esc(d.libelle || NOMS_CHAMPS[d.champ] || d.champ)}${d.quantite != null && d.taux != null ? `<span class="art">${fmtNb(d.quantite)} × ${fmtEur(d.taux)}</span>` : ""}</td><td class="r num">${fmtEur(d.montant)}</td></tr>`,
+      `<tr><td>${esc(d.libelle || NOMS_CHAMPS[d.champ] || d.champ)}${d.classement ? `<span class="art">${esc(d.classement)}</span>` : ""}${d.quantite != null && d.taux != null ? `<span class="art">${fmtNb(d.quantite)} × ${fmtEur(d.taux)}</span>` : ""}</td><td class="r num">${fmtEur(d.montant)}</td></tr>`,
   );
   const absentes = v.lignes
     .filter((l) => l.recu == null && (l.alerte || l.ok === false))
@@ -207,7 +218,20 @@ function toucheTable(F, detail, v, id) {
       ${tot("brut", "Salaire brut", "tot")}
       ${tot("netAvantImpot", "Net avant impôt")}
       ${tot("net", "Net payé", "tot")}
-    </table>`;
+    </table>
+    ${detail?.some((d) => d.classement) ? sourcesIndemnites() : ""}`;
+}
+
+function sourcesIndemnites() {
+  return `<details class="sources-indemnites"><summary style="min-height:48px;display:flex;align-items:center">Vérifier mes indemnités</summary>
+    <p>Le classement proposé vient du bulletin. La position d’une ligne ne prouve pas son traitement juridique. Vérifiez le montant et son inclusion dans le brut avant toute réclamation.</p>
+    <p>Comparez l’identifiant de convention (IDCC) du bulletin, votre région et la date de l’accord. Aucun barème BTP n’est appliqué automatiquement.</p>
+    <ul>
+      <li><a href="https://code.travail.gouv.fr/convention-collective/1596-batiment-ouvriers-entreprises-occupant-jusqua-10-salaries" target="_blank" rel="noopener noreferrer">Bâtiment ouvriers · IDCC 1596 · jusqu’à 10 salariés</a></li>
+      <li><a href="https://code.travail.gouv.fr/convention-collective/1597-batiment-ouvriers-entreprises-occupant-plus-de-10-salaries" target="_blank" rel="noopener noreferrer">Bâtiment ouvriers · IDCC 1597 · plus de 10 salariés</a></li>
+      <li><a href="https://code.travail.gouv.fr/outils/convention-collective" target="_blank" rel="noopener noreferrer">Trouver ma convention et mes accords</a></li>
+    </ul>
+    <p class="small muted">Code du travail numérique · liens vérifiés le 28/12/2026. L’inclusion dans les indemnités de fin de mission et de congés payés reste à confirmer.</p></details>`;
 }
 
 function bindVerif(ctx, el, c, periodeCourante) {
