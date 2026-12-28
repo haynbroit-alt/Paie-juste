@@ -98,6 +98,11 @@ export function parseBulletin(text) {
     if (k === "frais") {
       const negatif = /\bnon[\s‐‑–-]*soumis(?:es?)?\b/;
       const positif = /\bsoumis(?:es?)?\b/;
+      // « Part soumise » peut désigner une ligne déjà ventilée, « partiellement soumis » non.
+      if ((positif.test(l) || negatif.test(l)) && /\b(?:partiellement|en\s+partie)\b/.test(l)) {
+        ambigues.push(ligne.slice(0, 140));
+        return;
+      }
       if (negatif.test(l)) {
         // Une ligne regroupant les deux parts ne permet pas de répartir le montant.
         if (positif.test(l.replace(new RegExp(negatif, "g"), ""))) {

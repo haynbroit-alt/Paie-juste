@@ -1,5 +1,9 @@
 # Journal des changements
 
+## 0.9.3 — 2026-12-28
+
+Un panier de 35 € indiqué « partiellement soumis » était proposé intégralement en primes. La vérification attend désormais le détail des deux parts. Les montants de paie ne changent pas. Cette correction concerne uniquement les propositions de lecture.
+
 ## 0.9.2 — 2026-12-28
 
 Un panier de 20 € marqué « non soumis » était proposé en primes. Il est désormais proposé en frais, même avant le brut. Le détail explique le classement et renvoie aux sources officielles. Les formules de paie et les bulletins déjà enregistrés restent inchangés.

@@ -488,6 +488,21 @@ console.log("=== 24. Lecture d'un bulletin de paie ===");
   t(r.detail[0].classement.includes("avant le brut"), "position signalée comme indice");
   const cot = parseBulletin("Indemnité de panier non soumise à cotisations 14,00\nCotisation transport 3,00");
   t(cot.champs.frais?.value === 14, "mention de cotisations dans un libellé et vraie cotisation séparées");
+  for (const ligne of [
+    "Panier partiellement soumis à cotisations 35,00",
+    "Indemnité de trajet soumise en partie 30,00",
+    "Transport EN PARTIE NON SOUMIS 20,00",
+    "Transport en partie NonSoumis 20,00",
+    "Indemnités de repas soumises partiellement 40,00",
+  ]) {
+    const lecture = parseBulletin(`Salaire brut 1 800,00\n${ligne}`);
+    t(
+      !lecture.champs.primes && !lecture.champs.frais && lecture.ambigues[0] === ligne,
+      `Répartition à préciser : ${ligne}`,
+    );
+  }
+  const parts = parseBulletin("Panier part soumise 10,00\nPanier part non soumise 25,00");
+  t(parts.champs.primes?.value === 10 && parts.champs.frais?.value === 25, "parts de panier déjà séparées");
   const mixte = parseBulletin("Panier soumis et non soumis 35,00");
   t(!mixte.champs.frais && !mixte.champs.primes && mixte.ambigues.length === 1, "panier mixte non ventilé à vérifier");
 }

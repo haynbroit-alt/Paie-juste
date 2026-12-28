@@ -125,7 +125,7 @@ Source : [règlement (UE) 2016/679](https://eur-lex.europa.eu/eli/reg/2016/679/o
 
 ### Lecture des indemnités et sources à vérifier — 28 décembre 2026
 
-Le libellé explicite « non soumis » prime sur la position. Sans mention, la position avant ou après le brut reste un indice de lecture. Une ligne mêlant les deux qualifications suspend la vérification jusqu’à clarification. Ces choix de lecture ne déterminent aucun droit.
+Le libellé explicite « non soumis » prime sur la position. Sans mention, la position avant ou après le brut reste un indice de lecture. Une ligne mêlant les deux qualifications ou indiquant « partiellement » ou « en partie » avec « soumis » suspend la vérification jusqu’à clarification. Ces choix de lecture ne déterminent aucun droit.
 
 Fiches du Code du travail numérique consultées le 28 décembre 2026 et renvois officiels relevés sur ces fiches
 
