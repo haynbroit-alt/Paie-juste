@@ -123,6 +123,17 @@ Source : [règlement (UE) 2016/679](https://eur-lex.europa.eu/eli/reg/2016/679/o
 | **Jours fériés dans la projection du mois** | Non déduits (ex. 11 novembre). | Projection = jours ouvrés restants × (heures par semaine ÷ 5), marquée « estimation ». |
 | **Jurisprudence sur la valeur d'un relevé fait avec une appli** | Aucune décision trouvée (voir `etat-de-l-art.md`). | Le texte de l'appli dit « élément de preuve, à apprécier par le juge ». |
 
+### Lecture des indemnités et sources à vérifier — 28 décembre 2026
+
+Le libellé explicite « non soumis » prime sur la position. Sans mention, la position avant ou après le brut reste un indice de lecture. Une ligne mêlant les deux qualifications suspend la vérification jusqu’à clarification. Ces choix de lecture ne déterminent aucun droit.
+
+Fiches du Code du travail numérique consultées le 28 décembre 2026 et renvois officiels relevés sur ces fiches
+
+- [IDCC 1596 — jusqu’à 10 salariés](https://code.travail.gouv.fr/convention-collective/1596-batiment-ouvriers-entreprises-occupant-jusqua-10-salaries) · [Légifrance](https://www.legifrance.gouv.fr/conv_coll/id/KALICONT000005635221)
+- [IDCC 1597 — plus de 10 salariés](https://code.travail.gouv.fr/convention-collective/1597-batiment-ouvriers-entreprises-occupant-plus-de-10-salaries) · [Légifrance](https://www.legifrance.gouv.fr/conv_coll/id/KALICONT000005635220)
+
+La lecture des fiches ne valide ni le barème régional ni le traitement de chaque indemnité. Avant automatisation, faire vérifier par un juriste le champ d’application, la zone, la date d’effet, les accords applicables et les assiettes IFM et ICCP.
+
 ## 3. CONFLIT
 
 - **Base de l'ICCP.** L'article L1251-19 parle de la rémunération « perçue pendant la mission ». Il ne dit pas en toutes lettres que l'IFM est comprise, mais service-public le dit. Ce n'est pas un vrai conflit : la fiche officielle précise la règle. **Retenu :** IFM comprise.

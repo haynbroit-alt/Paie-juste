@@ -473,6 +473,25 @@ console.log("=== 23. Mes journées et ma semaine ===");
 
 console.log("=== 24. Lecture d'un bulletin de paie ===");
 {
+  for (const mention of ["non soumis", "NON-SOUMISE", "non‑soumises", "NonSoumis"]) {
+    const ligne = "Panier " + mention + " 20,00";
+    const r = parseBulletin(ligne + "\nSalaire brut 1 800,00\n" + ligne);
+    t(
+      r.champs.frais?.value === 20 && !r.champs.primes && r.champs.frais.extrait === ligne,
+      mention + " avant brut, une seule fois",
+    );
+  }
+  const r = parseBulletin(
+    "Transport 12,00\nSalaire brut 1 800,00\nIndemnité de trajet soumise 25,00\nPanier non soumis 7,00",
+  );
+  t(r.champs.primes?.value === 37 && r.champs.frais?.value === 7, "mention explicite prioritaire sur la position");
+  t(r.detail[0].classement.includes("avant le brut"), "position signalée comme indice");
+  const cot = parseBulletin("Indemnité de panier non soumise à cotisations 14,00\nCotisation transport 3,00");
+  t(cot.champs.frais?.value === 14, "mention de cotisations dans un libellé et vraie cotisation séparées");
+  const mixte = parseBulletin("Panier soumis et non soumis 35,00");
+  t(!mixte.champs.frais && !mixte.champs.primes && mixte.ambigues.length === 1, "panier mixte non ventilé à vérifier");
+}
+{
   const texte = [
     "BULLETIN DE PAIE",
     "Période du 01/10/2026 au 31/10/2026",
