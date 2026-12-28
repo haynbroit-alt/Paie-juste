@@ -39,3 +39,7 @@ Les montants viennent de `js/calc.js` et `js/compute.js`. Les tests historiques 
 | Minuit et jour de début du créneau                    | limite connue, `regles.md` §6   | `rules.mjs` §16                                     |
 | Entrées vides ou taux négatif                         | robustesse                      | `rules.mjs` §15                                     |
 | Lecture de contrat                                    | `regles.md` §1 quater           | `run.mjs` §11 ; `rules.mjs` §20                     |
+
+## Lecture BTP — tests/run.mjs §24 et tests/browser.mjs
+
+Les mentions explicites priment sur la position. Une ligne mixte reste à vérifier. Les tests portent sur la lecture de bulletins fictifs. Les sources et limites juridiques figurent dans la section 2 de regles.md.

@@ -318,6 +318,37 @@ console.log("=== Import de contrat (local) ===");
   await p.close();
 }
 
+{
+  const p = await newPage();
+  await p.goto(BASE + "?nosw&exemple=1&onglet=paie", { waitUntil: "networkidle0" });
+  await click(p, '[data-p="fiche"]');
+  await p.$eval("#bi-text", (e) => {
+    e.value =
+      "Salaire de base 151,67 12,00 1 820,00\nPanier non soumis 20,00\nSalaire brut 1 820,00\nTrajet soumis et non soumis 30,00";
+  });
+  await click(p, "#bi-parse");
+  t(
+    (await txt(p, "#verif")).includes("Classement ambigu") && !(await p.$("#bi-garder")),
+    "ligne mixte à préciser avant enregistrement",
+  );
+  await p.$eval("#bi-text", (e) => {
+    e.value = e.value.replace("Trajet soumis et non soumis 30,00", "Trajet soumis 10,00\nTrajet non soumis 20,00");
+  });
+  await click(p, "#bi-parse");
+  t((await txt(p, "#touche")).includes("Frais · mention"), "panier non soumis expliqué sur la fiche");
+  t(await p.$eval("#bc-frais", (e) => Number(e.value) === 40), "frais après correction");
+  t(await p.$eval("#bc-primes", (e) => Number(e.value) === 10), "primes après correction");
+  await click(p, ".sources-indemnites summary");
+  t(
+    await p.$$eval(
+      ".sources-indemnites a",
+      (liens) => liens.length === 3 && liens.every((l) => l.hostname === "code.travail.gouv.fr"),
+    ),
+    "liens officiels sans envoi du bulletin",
+  );
+  t(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sources lisibles sur mobile");
+  await p.close();
+}
 console.log("=== Photo du bulletin de paie (OCR local) ===");
 {
   const gen = await newPage();
