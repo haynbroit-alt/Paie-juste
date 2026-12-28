@@ -1,5 +1,9 @@
 # Journal des changements
 
+## 0.9.2 — 2026-12-28
+
+Un panier de 20 € marqué « non soumis » était proposé en primes. Il est désormais proposé en frais, même avant le brut. Le détail explique le classement et renvoie aux sources officielles. Les formules de paie et les bulletins déjà enregistrés restent inchangés.
+
 ## 0.9.1 — 2026-11-16
 
 On trouve Paie Juste plus clairement dans une recherche, et une page explique comment vérifier sa fiche. Les montants de paie ne changent pas.

@@ -62,8 +62,10 @@ export function parseBulletin(text) {
   const sommes = {};
   /** @type {Record<string, string[]>} */
   const extraits = {};
-  /** Détail lisible des gains, ligne par ligne, dans l'ordre du bulletin. @type {{libelle: string, champ: string, montant: number, quantite: number|null, taux: number|null}[]} */
+  /** Détail lisible des gains, ligne par ligne, dans l'ordre du bulletin. @type {{libelle: string, champ: string, classement?: string, montant: number, quantite: number|null, taux: number|null}[]} */
   const detail = [];
+  /** @type {string[]} */
+  const ambigues = [];
   const vues = new Set();
   const lignes = String(text || "")
     .replace(/\r/g, "")
@@ -72,7 +74,7 @@ export function parseBulletin(text) {
     .filter(Boolean)
     // Un PDF contient parfois deux fois la même page (original et copie) : chaque ligne ne compte qu'une fois.
     .filter((l) => (vues.has(l) ? false : (vues.add(l), true)));
-  // Tout ce qui est écrit avant la ligne du brut en fait partie (panier, trajet « soumis »).
+  // La position par rapport au brut est seulement un indice en l’absence de mention explicite.
   const iBrut = lignes.findIndex((l) => TOTAUX[0][1].test(sansAccents(l)) && !/cumul/i.test(l));
   lignes.forEach((brute, i) => {
     const ligne = brute.replace(CALENDRIER, "");
@@ -87,11 +89,32 @@ export function parseBulletin(text) {
       if (!(k in out) && apres.length) out[k] = { value: apres[0], extrait: ligne.slice(0, 140) };
       return;
     }
-    if (IGNORE.test(l)) return;
+    // « Non soumis à cotisations » décrit le gain, sans être une ligne de cotisation.
+    if (IGNORE.test(l.replace(/\bsoumis(?:es?)? (?:a|aux) cotisations?\b/g, ""))) return;
     const regle = REGLES.find(([, re]) => re.test(l));
     if (!regle) return;
     let k = /** @type {string} */ (regle[0]);
-    if (k === "frais" && (/soumis/.test(l) || (iBrut >= 0 && i < iBrut))) k = "primes";
+    let classement;
+    if (k === "frais") {
+      const negatif = /\bnon[\s‐‑–-]*soumis(?:es?)?\b/;
+      const positif = /\bsoumis(?:es?)?\b/;
+      if (negatif.test(l)) {
+        // Une ligne regroupant les deux parts ne permet pas de répartir le montant.
+        if (positif.test(l.replace(new RegExp(negatif, "g"), ""))) {
+          ambigues.push(ligne.slice(0, 140));
+          return;
+        }
+        classement = "Frais · mention « non soumis »";
+      } else if (positif.test(l)) {
+        k = "primes";
+        classement = "Prime · mention « soumis »";
+      } else if (iBrut >= 0 && i < iBrut) {
+        k = "primes";
+        classement = "Prime proposée · avant le brut";
+      } else {
+        classement = iBrut < 0 ? "Frais proposés · brut non repéré" : "Frais proposés · après le brut";
+      }
+    }
     const ns = nombres(ligne);
     (sommes[k] ||= []).push(ns[ns.length - 1]);
     (extraits[k] ||= []).push(ligne.slice(0, 140));
@@ -104,6 +127,7 @@ export function parseBulletin(text) {
     detail.push({
       libelle: libelle.charAt(0).toUpperCase() + libelle.slice(1),
       champ: k,
+      ...(classement ? { classement } : {}),
       montant: ns[ns.length - 1],
       quantite: ns.length >= 3 ? ns[0] : null,
       taux: ns.length >= 3 ? ns[ns.length - 2] : null,
@@ -128,5 +152,5 @@ export function parseBulletin(text) {
   const finContrat = ct ? isoFr(ct[2]) : null;
   // Intérim : convention « Travail temporaire », mot « intérim » ou « mission », code NAF 7820Z.
   const interim = /travail temporaire|int[ée]rim|fin de mission|\b78\.?20\s?z\b/i.test(t);
-  return { champs: out, detail, periode, finContrat, interim };
+  return { champs: out, detail, ambigues, periode, finContrat, interim };
 }
