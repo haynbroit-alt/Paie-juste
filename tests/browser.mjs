@@ -332,7 +332,15 @@ console.log("=== Import de contrat (local) ===");
     "ligne mixte à préciser avant enregistrement",
   );
   await p.$eval("#bi-text", (e) => {
-    e.value = e.value.replace("Trajet soumis et non soumis 30,00", "Trajet soumis 10,00\nTrajet non soumis 20,00");
+    e.value = e.value.replace("Trajet soumis et non soumis 30,00", "Trajet partiellement soumis 30,00");
+  });
+  await click(p, "#bi-parse");
+  t(
+    (await txt(p, ".note.bad")).includes("Trajet partiellement soumis 30,00") && !(await p.$("#bi-garder")),
+    "indemnité partiellement soumise à préciser sans perdre la ligne",
+  );
+  await p.$eval("#bi-text", (e) => {
+    e.value = e.value.replace("Trajet partiellement soumis 30,00", "Trajet soumis 10,00\nTrajet non soumis 20,00");
   });
   await click(p, "#bi-parse");
   t((await txt(p, "#touche")).includes("Frais · mention"), "panier non soumis expliqué sur la fiche");

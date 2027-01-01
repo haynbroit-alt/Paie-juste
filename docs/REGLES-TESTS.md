@@ -42,4 +42,4 @@ Les montants viennent de `js/calc.js` et `js/compute.js`. Les tests historiques 
 
 ## Lecture BTP — tests/run.mjs §24 et tests/browser.mjs
 
-Les mentions explicites priment sur la position. Une ligne mixte reste à vérifier. Les tests portent sur la lecture de bulletins fictifs. Les sources et limites juridiques figurent dans la section 2 de regles.md.
+Les mentions explicites priment sur la position. Une ligne mixte ou partiellement soumise reste à vérifier. Les parts déjà séparées sont lues individuellement. Les tests portent sur la lecture de bulletins fictifs. Les sources et limites juridiques figurent dans la section 2 de regles.md.
